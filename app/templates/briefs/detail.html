@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Brief — {{ brief.company_name or brief.company_input }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl w-full">
+
+  <nav class="flex items-center gap-2 text-sm text-gray-400 mb-6">
+    <a href="{{ url_for('briefs.list_briefs') }}" class="hover:text-gray-600">Briefs</a>
+    <span>/</span>
+    <span class="text-gray-700 truncate max-w-xs">{{ brief.company_name or brief.company_input }}</span>
+  </nav>
+
+  <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Pre-meeting brief</h1>
+      <p class="text-sm text-gray-400 mt-1">
+        {{ brief.company_input }}
+        {% if brief.meeting_at %} · meeting {{ brief.meeting_at.strftime('%B %d, %Y at %H:%M') }}{% endif %}
+      </p>
+    </div>
+    <div class="flex items-center gap-3 flex-shrink-0">
+      <span class="status-badge status-{{ 'completed' if brief.status == 'completed' else ('failed' if brief.status == 'failed' else 'processing') }} text-sm px-3 py-1.5">
+        <span id="status-label">{{ brief.status | capitalize }}</span>
+      </span>
+      <form method="POST" action="{{ url_for('briefs.delete', brief_id=brief.id) }}"
+            onsubmit="return confirm('Delete this brief permanently?')">
+        <button type="submit"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors">
+          Delete
+        </button>
+      </form>
+    </div>
+  </div>
+
+  {% if brief.status not in ['completed', 'failed'] %}
+  <div class="card p-6 mb-6">
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-sm font-medium text-gray-700" id="progress-label">Researching…</span>
+      <span class="text-sm text-gray-500" id="progress-pct">{{ brief.progress }}%</span>
+    </div>
+    <div class="w-full bg-gray-100 rounded-full h-2">
+      <div class="bg-indigo-600 h-2 rounded-full transition-all duration-500"
+           style="width: {{ brief.progress }}%" id="progress-bar"></div>
+    </div>
+    <p class="text-xs text-gray-400 mt-3">Checking the company record, people, news and sources. Usually under a minute.</p>
+  </div>
+  {% endif %}
+
+  {% if brief.status == 'failed' %}
+  <div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
+    <p class="text-sm font-semibold text-red-700">Research failed</p>
+    <p class="text-sm text-red-600 mt-1">{{ brief.error_message or 'Something went wrong. Please try again.' }}</p>
+    <a href="{{ url_for('briefs.new') }}" class="btn-secondary text-xs mt-3 inline-flex">Try again</a>
+  </div>
+  {% endif %}
+
+  {% if brief.status == 'completed' %}
+  <!-- Share with attendees -->
+  <div class="card p-6 mb-6">
+    <h3 class="font-semibold text-gray-900 mb-1">Share with attendees</h3>
+    <p class="text-sm text-gray-500 mb-3">Anyone with this link can read the brief — no account needed. Send it to the people attending so everyone arrives prepared.</p>
+    <div class="flex gap-2">
+      <input type="text" readonly value="{{ share_url }}" id="share-url" class="input-field flex-1 text-sm" />
+      <button type="button" class="btn-secondary text-sm flex-shrink-0"
+              onclick="navigator.clipboard.writeText(document.getElementById('share-url').value); this.textContent='Copied'">Copy link</button>
+    </div>
+  </div>
+
+  {% include "briefs/_brief_body.html" %}
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const briefId = {{ brief.id }};
+  const currentStatus = '{{ brief.status }}';
+  const terminalStates = ['completed', 'failed'];
+  if (!terminalStates.includes(currentStatus)) {
+    const interval = setInterval(async () => {
+      try {
+        const resp = await fetch(`/briefs/${briefId}/status`);
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const bar = document.getElementById('progress-bar');
+        const pct = document.getElementById('progress-pct');
+        const lbl = document.getElementById('status-label');
+        if (bar) bar.style.width = data.progress + '%';
+        if (pct) pct.textContent = data.progress + '%';
+        if (lbl) lbl.textContent = data.status.charAt(0).toUpperCase() + data.status.slice(1);
+        if (terminalStates.includes(data.status)) {
+          clearInterval(interval);
+          setTimeout(() => window.location.reload(), 800);
+        }
+      } catch (e) { /* ignore */ }
+    }, 3000);
+  }
+</script>
+{% endblock %}

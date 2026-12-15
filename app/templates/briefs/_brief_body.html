@@ -1,0 +1,173 @@
+{# Renders a completed brief's content. Expects: brief, data. Used by the
+   brief detail page, the public share page, and the meeting page card. #}
+{% set company = data.get('company') or {} %}
+
+<!-- Company card -->
+<div class="card p-6 mb-6">
+  <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+    <div>
+      <h2 class="text-lg font-semibold text-gray-900">{{ company.get('name') or brief.company_name or brief.company_input }}</h2>
+      {% if data.get('domain') %}
+      <a href="https://{{ data.domain }}" target="_blank" rel="noopener" class="text-sm text-indigo-600 hover:underline">{{ data.domain }}</a>
+      {% endif %}
+    </div>
+    <span class="status-badge status-completed text-xs px-2.5 py-1">{{ 'Deep brief' if brief.mode == 'deep' else 'Standard brief' }}</span>
+  </div>
+  {% if company.get('description') %}
+  <p class="text-sm text-gray-600 leading-relaxed mb-4">{{ company.description }}</p>
+  {% endif %}
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+    <div>
+      <p class="text-gray-400 text-xs uppercase tracking-wide">Headquarters</p>
+      <p class="font-medium text-gray-900 mt-0.5">{{ [company.get('hq_city'), company.get('hq_state'), company.get('hq_country')] | select | join(', ') or '—' }}</p>
+    </div>
+    <div>
+      <p class="text-gray-400 text-xs uppercase tracking-wide">Founded</p>
+      <p class="font-medium text-gray-900 mt-0.5">{{ company.get('founded_year') or '—' }}</p>
+    </div>
+    <div>
+      <p class="text-gray-400 text-xs uppercase tracking-wide">Employees</p>
+      <p class="font-medium text-gray-900 mt-0.5">{{ company.get('employees') or '—' }}</p>
+    </div>
+    <div>
+      <p class="text-gray-400 text-xs uppercase tracking-wide">Industry</p>
+      <p class="font-medium text-gray-900 mt-0.5">{{ company.get('industry') or '—' }}</p>
+    </div>
+    <div>
+      <p class="text-gray-400 text-xs uppercase tracking-wide">Funding</p>
+      <p class="font-medium text-gray-900 mt-0.5">{{ company.get('funding_total') or '—' }}{% if company.get('funding_stage') %} · {{ company.funding_stage }}{% endif %}</p>
+    </div>
+    <div>
+      <p class="text-gray-400 text-xs uppercase tracking-wide">Revenue</p>
+      <p class="font-medium text-gray-900 mt-0.5">{{ company.get('revenue') or '—' }}</p>
+    </div>
+    <div class="col-span-2">
+      <p class="text-gray-400 text-xs uppercase tracking-wide">Tech stack</p>
+      <p class="font-medium text-gray-900 mt-0.5">{{ (company.get('technologies') or []) | join(', ') or '—' }}</p>
+    </div>
+  </div>
+  {% if company.get('linkedin') %}
+  <a href="{{ company.linkedin }}" target="_blank" rel="noopener" class="inline-block mt-4 text-sm text-indigo-600 hover:underline">Company on LinkedIn</a>
+  {% endif %}
+</div>
+
+<!-- People attending -->
+{% if data.get('attendees') %}
+<div class="card p-6 mb-6">
+  <h3 class="font-semibold text-gray-900 mb-4">People attending</h3>
+  <div class="grid sm:grid-cols-2 gap-4">
+    {% for p in data.attendees %}
+    <div class="border border-gray-100 rounded-xl p-4">
+      <p class="font-medium text-gray-900">{{ p.get('name') or p.get('email') or 'Attendee' }}</p>
+      {% if p.get('title') %}<p class="text-sm text-gray-600 mt-0.5">{{ p.title }}</p>{% endif %}
+      {% if p.get('headline') %}<p class="text-xs text-gray-500 mt-1">{{ p.headline }}</p>{% endif %}
+      <p class="text-xs text-gray-400 mt-1">
+        {{ [p.get('city'), p.get('country')] | select | join(', ') }}
+        {% if p.get('email') %} · {{ p.email }}{% endif %}
+      </p>
+      {% if p.get('linkedin') %}
+      <a href="{{ p.linkedin }}" target="_blank" rel="noopener" class="text-xs text-indigo-600 hover:underline">LinkedIn</a>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% if data.get('key_people') %}
+  <h4 class="text-sm font-semibold text-gray-900 mt-6 mb-2">Other key people who may join</h4>
+  <ul class="text-sm text-gray-600 space-y-1">
+    {% for p in data.key_people[:6] %}
+    <li>{{ p.get('name') }}{% if p.get('title') %} — {{ p.title }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endif %}
+
+<!-- Talking points -->
+{% if brief.talking_points_html %}
+<div class="card p-6 mb-6 border-l-4 border-l-indigo-600">
+  <div class="prose prose-sm max-w-none text-gray-700 leading-relaxed">
+    {{ brief.talking_points_html | safe }}
+  </div>
+</div>
+{% endif %}
+
+<!-- Latest news -->
+{% if data.get('news') %}
+<div class="card p-6 mb-6">
+  <h3 class="font-semibold text-gray-900 mb-4">Latest news</h3>
+  <ul class="space-y-3">
+    {% for n in data.news %}
+    <li>
+      <a href="{{ n.url }}" target="_blank" rel="noopener" class="text-sm font-medium text-gray-900 hover:text-indigo-600">{{ n.title }}</a>
+      {% if n.date %}<span class="text-xs text-gray-400 ml-2">{{ n.date }}</span>{% endif %}
+      {% if n.snippet %}<p class="text-xs text-gray-500 mt-0.5 leading-relaxed">{{ n.snippet }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<!-- In their own words -->
+{% if data.get('own_words') %}
+<div class="card p-6 mb-6">
+  <h3 class="font-semibold text-gray-900 mb-4">In their own words</h3>
+  {% for o in data.own_words[:3] %}
+  <p class="text-xs text-gray-400 mb-1">{{ o.url }}</p>
+  <p class="text-sm text-gray-600 leading-relaxed mb-4">{{ o.text[:600] }}{% if o.text | length > 600 %}…{% endif %}</p>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- What customers say -->
+{% if data.get('customers_say') %}
+<div class="card p-6 mb-6">
+  <h3 class="font-semibold text-gray-900 mb-4">What customers say</h3>
+  <ul class="space-y-3">
+    {% for c in data.customers_say %}
+    <li>
+      <a href="{{ c.url }}" target="_blank" rel="noopener" class="text-sm font-medium text-gray-900 hover:text-indigo-600">{{ c.title }}</a>
+      {% if c.snippet %}<p class="text-xs text-gray-500 mt-0.5 leading-relaxed">{{ c.snippet }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<!-- Competitor snapshot -->
+{% if data.get('competitors') %}
+<div class="card p-6 mb-6">
+  <h3 class="font-semibold text-gray-900 mb-4">Competitor snapshot</h3>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="bg-gray-50 border-b border-gray-100">
+          <th class="th-cell">Company</th>
+          <th class="th-cell">HQ</th>
+          <th class="th-cell">Employees</th>
+          <th class="th-cell">Funding</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-50">
+        {% for comp in data.competitors %}
+        <tr>
+          <td class="td-cell font-medium text-gray-900">{{ comp.get('name') or comp.get('domain') }}</td>
+          <td class="td-cell text-gray-500">{{ [comp.get('hq_city'), comp.get('hq_country')] | select | join(', ') or '—' }}</td>
+          <td class="td-cell text-gray-500">{{ comp.get('employees') or '—' }}</td>
+          <td class="td-cell text-gray-500">{{ comp.get('funding_total') or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- Sources + cost -->
+<div class="text-xs text-gray-400 space-y-1">
+  {% if data.get('research') %}
+  <p>Sources:
+    {% for r in data.research[:8] %}<a href="{{ r.url }}" target="_blank" rel="noopener" class="text-indigo-500 hover:underline">{{ r.title[:40] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}
+  </p>
+  {% endif %}
+  <p>Researched with AIsa data tools{% if brief.cost_usd %} · estimated cost ${{ '%.2f' | format(brief.cost_usd) }}{% endif %}{% if brief.created_at %} · {{ brief.created_at.strftime('%B %d, %Y') }}{% endif %}</p>
+</div>

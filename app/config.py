@@ -66,6 +66,10 @@ class Config:
     SARVAM_API_KEY = os.environ.get("SARVAM_API_KEY", "")
     ELEVENLABS_API_KEY = os.environ.get("ELEVENLABS_API_KEY", "")
 
+    # ── AIsa Research (pre-meeting briefs) ───────────────────────────────
+    AISA_API_KEY = os.environ.get("AISA_API_KEY", "")
+    AISA_BASE_URL = os.environ.get("AISA_BASE_URL", "https://api.aisa.one/apis/v1")
+
     # ── Meeting Retention ─────────────────────────────────────────────────
     MEETING_RETENTION_DAYS = int(os.environ.get("MEETING_RETENTION_DAYS", "30"))
 

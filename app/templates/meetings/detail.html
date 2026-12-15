@@ -81,6 +81,38 @@
   </div>
   {% endif %}
 
+  <!-- Pre-meeting brief -->
+  {% if brief %}
+  <div class="mb-6">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-base font-semibold text-gray-900">Pre-meeting brief</h2>
+      <a href="{{ url_for('briefs.detail', brief_id=brief.id) }}" class="text-sm text-indigo-600 hover:underline">Open full brief</a>
+    </div>
+    {% if brief.status == 'completed' %}
+      {% include "briefs/_brief_body.html" %}
+    {% elif brief.status == 'failed' %}
+      <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+        <p class="text-sm text-red-600">Brief research failed. <a href="{{ url_for('briefs.new', meeting_id=meeting.id) }}" class="underline">Try again</a></p>
+      </div>
+    {% else %}
+      <div class="card p-6">
+        <p class="text-sm text-gray-600">Researching the company… {{ brief.progress }}%</p>
+        <div class="w-full bg-gray-100 rounded-full h-2 mt-3">
+          <div class="bg-indigo-600 h-2 rounded-full" style="width: {{ brief.progress }}%"></div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="card p-6 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+      <h2 class="text-base font-semibold text-gray-900">Pre-meeting brief</h2>
+      <p class="text-sm text-gray-500 mt-0.5">Research the company and attendees before this meeting.</p>
+    </div>
+    <a href="{{ url_for('briefs.new', meeting_id=meeting.id) }}" class="btn-primary self-start sm:self-auto">Generate brief</a>
+  </div>
+  {% endif %}
+
   <!-- Results (tabs) -->
   {% if meeting.status == 'completed' %}
   <div x-data="{ tab: 'minutes' }" class="card overflow-hidden">
