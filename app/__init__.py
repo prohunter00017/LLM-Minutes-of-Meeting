@@ -52,6 +52,7 @@ def create_app(config_class=Config) -> Flask:
     from app.auth.routes import auth_bp
     from app.dashboard.routes import dashboard_bp
     from app.meetings.routes import meetings_bp
+    from app.briefs.routes import briefs_bp
     from app.admin.routes import admin_bp
     from app.api.routes import api_bp
     from app.demo.routes import demo_bp
@@ -60,6 +61,7 @@ def create_app(config_class=Config) -> Flask:
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(meetings_bp)
+    app.register_blueprint(briefs_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(api_bp)
     app.register_blueprint(demo_bp)
@@ -219,6 +221,7 @@ def _seed_defaults(app: Flask) -> None:
         ("assemblyai_api_key", app.config["ASSEMBLYAI_API_KEY"], "AssemblyAI API key", True, True),
         ("sarvam_api_key", app.config["SARVAM_API_KEY"], "Sarvam AI API key", True, True),
         ("elevenlabs_api_key", app.config["ELEVENLABS_API_KEY"], "ElevenLabs API key", True, True),
+        ("aisa_api_key", app.config.get("AISA_API_KEY", ""), "AIsa API key (pre-meeting briefs)", True, True),
         ("meeting_retention_days", str(app.config["MEETING_RETENTION_DAYS"]), "Days before uploaded files are auto-deleted", False, False),
         ("max_upload_size_mb", str(app.config.get("MAX_CONTENT_LENGTH", 500 * 1024 * 1024) // (1024 * 1024)), "Maximum upload file size in MB", False, False),
     ]

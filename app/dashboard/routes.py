@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template
 from flask_login import login_required, current_user
 from app.extensions import db
-from app.models import Meeting
+from app.models import Brief, Meeting
 
 dashboard_bp = Blueprint("dashboard", __name__)
 
@@ -32,6 +32,15 @@ def index():
             "processing": processing,
             "failed": failed,
         }
-        return render_template("dashboard/index.html", stats=stats, recent=recent)
+        upcoming_briefs = (
+            Brief.query.filter_by(user_id=current_user.id)
+            .order_by(Brief.created_at.desc())
+            .limit(5)
+            .all()
+        )
+        return render_template(
+            "dashboard/index.html", stats=stats, recent=recent,
+            upcoming_briefs=upcoming_briefs,
+        )
 
     return render_template("landing.html")

@@ -81,6 +81,17 @@
 
       <!-- Submit -->
       <div class="flex gap-3">
+        <div class="border border-gray-100 rounded-xl p-4 space-y-3">
+          <p class="text-sm font-medium text-gray-700">Pre-meeting brief <span class="text-gray-400 font-normal">(optional)</span></p>
+          <input type="text" name="brief_company" class="input-field" placeholder="Company you are meeting, e.g. fireflies.ai" />
+          <input type="text" name="brief_attendees" class="input-field" placeholder="Attendees: names or emails, separated by commas" />
+          <label class="flex items-center gap-2 text-sm text-gray-600">
+            <input type="checkbox" name="brief_mode" value="deep" />
+            Deep research (all tools, Starter and Pro)
+          </label>
+          <p class="text-xs text-gray-400">We research the company while your recording processes.</p>
+        </div>
+
         <button type="submit" id="submit-btn" class="btn-primary flex-1" :disabled="!selectedFile || uploading"
                 :class="(!selectedFile || uploading) ? 'opacity-60 cursor-not-allowed' : ''">
           <span x-show="!uploading" class="flex items-center justify-center gap-2">

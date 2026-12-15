@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Meeting brief — {{ brief.company_name or brief.company_input }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl w-full">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Pre-meeting brief</h1>
+    <p class="text-sm text-gray-500 mt-1">
+      Prepared with IntelliForge so everyone attending arrives knowing the company.
+      {% if brief.meeting_at %} Meeting: {{ brief.meeting_at.strftime('%B %d, %Y at %H:%M') }}.{% endif %}
+    </p>
+  </div>
+
+  {% include "briefs/_brief_body.html" %}
+
+  <div class="card p-6 mt-6 text-center">
+    <p class="text-sm text-gray-600">After the meeting, IntelliForge turns the recording into minutes, decisions and action items.</p>
+    <a href="{{ url_for('dashboard.index') }}" class="btn-primary inline-flex mt-3">Try IntelliForge</a>
+  </div>
+</div>
+{% endblock %}

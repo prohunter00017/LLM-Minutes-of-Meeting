@@ -26,6 +26,7 @@ class User(UserMixin, db.Model):
     stripe_price_id = db.Column(db.String(255), nullable=True)
 
     meetings = db.relationship("Meeting", backref="owner", lazy="dynamic")
+    briefs = db.relationship("Brief", backref="owner", lazy="dynamic")
 
     def set_password(self, password: str) -> None:
         self.password_hash = generate_password_hash(password)
@@ -74,6 +75,41 @@ class Meeting(db.Model):
 
     def __repr__(self) -> str:
         return f"<Meeting {self.id}: {self.title} [{self.status}]>"
+
+
+class Brief(db.Model):
+    """Pre-meeting brief: AIsa research about the company + attendees."""
+
+    __tablename__ = "briefs"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    meeting_id = db.Column(db.Integer, db.ForeignKey("meetings.id"), nullable=True, index=True)
+    company_input = db.Column(db.String(255), nullable=False)
+    company_name = db.Column(db.String(255))
+    company_domain = db.Column(db.String(255))
+    attendees_json = db.Column(db.Text, default="[]")
+    meeting_at = db.Column(db.DateTime, nullable=True)
+    mode = db.Column(db.String(20), default="standard")  # standard | deep
+    status = db.Column(db.String(20), default="pending")  # pending|researching|writing|completed|failed
+    progress = db.Column(db.Integer, default=0)
+    task_id = db.Column(db.String(255))
+    error_message = db.Column(db.Text)
+    data_json = db.Column(db.Text)
+    talking_points_html = db.Column(db.Text)
+    cost_usd = db.Column(db.Float, default=0.0)  # estimated from AIsa quotes (ceilings)
+    share_token = db.Column(db.String(64), unique=True, index=True)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    updated_at = db.Column(
+        db.DateTime,
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
+    )
+
+    meeting = db.relationship("Meeting", backref=db.backref("briefs", lazy="dynamic"))
+
+    def __repr__(self):
+        return f"<Brief {self.id} {self.company_input!r} {self.status}>"
 
 
 class SystemConfig(db.Model):

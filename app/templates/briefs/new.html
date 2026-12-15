@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}New Pre-meeting Brief{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl w-full">
+
+  <nav class="flex items-center gap-2 text-sm text-gray-400 mb-6">
+    <a href="{{ url_for('briefs.list_briefs') }}" class="hover:text-gray-600">Briefs</a>
+    <span>/</span>
+    <span class="text-gray-700">New brief</span>
+  </nav>
+
+  <h1 class="text-2xl font-bold text-gray-900 mb-2">New pre-meeting brief</h1>
+  <p class="text-sm text-gray-500 mb-8">We research the company and the people attending, so everyone arrives prepared. Takes about a minute.</p>
+
+  <form method="POST" action="{{ url_for('briefs.create') }}" class="card p-6 space-y-5">
+    {% if meeting %}
+    <input type="hidden" name="meeting_id" value="{{ meeting.id }}" />
+    <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-sm text-indigo-700">
+      This brief will be attached to <strong>{{ meeting.title }}</strong>.
+    </div>
+    {% endif %}
+
+    <div>
+      <label for="company" class="block text-sm font-medium text-gray-700 mb-1.5">Company you are meeting *</label>
+      <input type="text" id="company" name="company" required class="input-field"
+             placeholder="e.g. fireflies.ai or Fireflies" />
+      <p class="text-xs text-gray-400 mt-1">Website works best. A company name also works.</p>
+    </div>
+
+    <div>
+      <label for="attendees" class="block text-sm font-medium text-gray-700 mb-1.5">People attending</label>
+      <textarea id="attendees" name="attendees" rows="3" class="input-field"
+                placeholder="Krish Ramineni &lt;krish@fireflies.ai&gt;, Sam Liang"></textarea>
+      <p class="text-xs text-gray-400 mt-1">Names and/or emails, separated by commas. We verify each person and add a card for them.</p>
+    </div>
+
+    <div>
+      <label for="meeting_at" class="block text-sm font-medium text-gray-700 mb-1.5">Meeting date and time</label>
+      <input type="datetime-local" id="meeting_at" name="meeting_at" class="input-field" />
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-2">Research depth</label>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <label class="border border-gray-200 rounded-xl p-4 cursor-pointer hover:border-indigo-300 transition-colors">
+          <input type="radio" name="mode" value="standard" checked class="mr-2" />
+          <span class="font-medium text-gray-900 text-sm">Standard</span>
+          <p class="text-xs text-gray-500 mt-1">Company record, attendee cards, latest news, their website. ~1 minute.</p>
+        </label>
+        <label class="border border-gray-200 rounded-xl p-4 cursor-pointer hover:border-indigo-300 transition-colors">
+          <input type="radio" name="mode" value="deep" class="mr-2" />
+          <span class="font-medium text-gray-900 text-sm">Deep — all tools</span>
+          <p class="text-xs text-gray-500 mt-1">Standard plus cross-checked sources, key people, customer reviews and a competitor snapshot. Starter and Pro.</p>
+        </label>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-primary w-full">Research this company</button>
+  </form>
+
+</div>
+{% endblock %}

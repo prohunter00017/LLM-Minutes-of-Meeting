@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Pre-meeting Briefs{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl w-full">
+
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Pre-meeting Briefs</h1>
+      <p class="text-sm text-gray-500 mt-1">
+        Know the company and the people before you meet them.
+        {% if briefs_limit and briefs_limit > 0 %} · {{ briefs_used }}/{{ briefs_limit }} used this month{% endif %}
+      </p>
+    </div>
+    <a href="{{ url_for('briefs.new') }}" class="btn-primary self-start sm:self-auto">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      New Brief
+    </a>
+  </div>
+
+  <div class="card overflow-hidden">
+    {% if briefs.items %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="bg-gray-50 border-b border-gray-100">
+            <th class="th-cell">Company</th>
+            <th class="th-cell hidden md:table-cell">Meeting</th>
+            <th class="th-cell hidden sm:table-cell">Mode</th>
+            <th class="th-cell">Status</th>
+            <th class="th-cell text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          {% for b in briefs.items %}
+          <tr class="hover:bg-gray-50/50 transition-colors">
+            <td class="td-cell">
+              <a href="{{ url_for('briefs.detail', brief_id=b.id) }}"
+                 class="font-medium text-gray-900 hover:text-indigo-600 transition-colors">
+                {{ b.company_name or b.company_input }}
+              </a>
+              {% if b.company_domain %}<span class="text-xs text-gray-400 block">{{ b.company_domain }}</span>{% endif %}
+            </td>
+            <td class="td-cell hidden md:table-cell text-gray-500">
+              {{ b.meeting_at.strftime('%b %d, %Y %H:%M') if b.meeting_at else '—' }}
+            </td>
+            <td class="td-cell hidden sm:table-cell text-gray-500">{{ 'Deep' if b.mode == 'deep' else 'Standard' }}</td>
+            <td class="td-cell">
+              <span class="status-badge status-{{ 'completed' if b.status == 'completed' else ('failed' if b.status == 'failed' else 'processing') }}">
+                {{ b.status | capitalize }}
+              </span>
+            </td>
+            <td class="td-cell text-right">
+              <a href="{{ url_for('briefs.detail', brief_id=b.id) }}" class="text-indigo-600 hover:underline text-sm">Open</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-10 text-center">
+      <p class="text-gray-500 text-sm">No briefs yet. Create your first one before your next meeting.</p>
+      <a href="{{ url_for('briefs.new') }}" class="btn-primary inline-flex mt-4">New Brief</a>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

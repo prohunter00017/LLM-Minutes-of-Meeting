@@ -14,7 +14,7 @@ from flask import (
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
 from app.extensions import db
-from app.models import Meeting, SystemConfig
+from app.models import Brief, Meeting, SystemConfig
 from app.utils.plan_limits import check_upload_quota, increment_upload_usage, get_plan_retention_days
 
 meetings_bp = Blueprint("meetings", __name__, url_prefix="/meetings")
@@ -111,6 +111,21 @@ def upload():
         increment_upload_usage(current_user)
         db.session.commit()
 
+        # Optional pre-meeting brief, generated in parallel with processing
+        brief_company = request.form.get("brief_company", "").strip()
+        if brief_company:
+            from app.briefs.routes import create_brief_for_user
+
+            _brief, _err = create_brief_for_user(
+                current_user,
+                brief_company,
+                attendees_raw=request.form.get("brief_attendees", ""),
+                mode=request.form.get("brief_mode", "standard"),
+                meeting_id=meeting.id,
+            )
+            if _err:
+                flash(f"Brief not created: {_err}", "error")
+
         flash(f'Meeting "{title}" uploaded and queued for processing.', "success")
         return redirect(url_for("meetings.detail", meeting_id=meeting.id))
 
@@ -123,7 +138,22 @@ def detail(meeting_id: int):
     meeting = Meeting.query.filter_by(
         id=meeting_id, user_id=current_user.id
     ).first_or_404()
-    return render_template("meetings/detail.html", meeting=meeting)
+    brief = (
+        Brief.query.filter_by(meeting_id=meeting.id, user_id=current_user.id)
+        .order_by(Brief.created_at.desc())
+        .first()
+    )
+    brief_data = {}
+    if brief and brief.data_json:
+        import json as _json
+
+        try:
+            brief_data = _json.loads(brief.data_json)
+        except Exception:
+            brief_data = {}
+    return render_template(
+        "meetings/detail.html", meeting=meeting, brief=brief, data=brief_data
+    )
 
 
 @meetings_bp.route("/<int:meeting_id>/delete", methods=["POST"])

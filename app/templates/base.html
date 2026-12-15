@@ -80,6 +80,15 @@
         <span>Meetings</span>
       </a>
 
+      <a href="{{ url_for('briefs.list_briefs') }}"
+         class="nav-item {% if request.blueprint == 'briefs' %}active{% endif %}">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
+        </svg>
+        <span>Briefs</span>
+      </a>
+
       <a href="{{ url_for('meetings.record') }}"
          class="nav-item {% if request.endpoint == 'meetings.record' %}active{% endif %}">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
